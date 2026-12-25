@@ -3,16 +3,23 @@
 #include <unistd.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <stdlib.h>
 
-int main(void)
+int main(int argc, char *argv[])
 {
+    if (argc != 2) {
+        printf("Usage: ./portScanner <port>\n");
+        return 1;
+    }
+    printf("Port Chosen: %s\n", argv[1]);
+
     int sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock == -1)
     {
         perror("socket");
         return 1;
     }
-    int port = 8080;
+    int port = strtol(argv[1], NULL, 10);
     struct sockaddr_in target = {0};
     target.sin_family = AF_INET;
     target.sin_port = htons(port);

@@ -2,14 +2,12 @@
 
 A small TCP connect port scanner written in C.
 
-> **Status:** early. It currently checks one hard-coded port (`8080`) on `127.0.0.1`.
-
-![Terminal demo: port 8080 reported open while a Python server is running, then refused after the server is stopped](img/img1.png)
+> **Status:** early. It checks one port, chosen on the command line, on `127.0.0.1`.
 
 ## How it works
 
 1. Creates an IPv4 TCP socket with `socket()`.
-2. Fills a `sockaddr_in` with the target address and port.
+2. Converts the port argument with `strtol()` and fills a `sockaddr_in` with the target address and port.
 3. Calls `connect()`, which attempts a full TCP handshake.
 4. Reports the port as open if the call succeeds, or prints the system error if it fails.
 5. Closes the socket. No data is sent.
@@ -33,7 +31,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 Run the scanner in another:
 
 ```bash
-./portScanner
+./portScanner 8080
 ```
 
 | Server | Output |
@@ -43,7 +41,8 @@ Run the scanner in another:
 
 ## Current limitations
 
-- The address and port are fixed in the source code.
+- The address is fixed to `127.0.0.1`.
+- The port argument is not validated: text such as `abc` becomes `0`, and values above `65535` wrap around.
 - Only one port is checked per run.
 - There is no custom timeout, so a host that never replies can make it wait a long time.
 - The result of `inet_pton()` is not checked.
@@ -51,6 +50,7 @@ Run the scanner in another:
 
 ## Future Implementation
 
-- Choose the address and port from the command line
+- Validate the port argument
+- Choose the address from the command line
 - Scan a range of ports
 - Add connection timeouts
